@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete wine{% endblock %}
+{% block content %}
+<form class="card confirm" method="post">
+  <h1>Delete “{{ wine.name }}”?</h1>
+  <p>The entry{% if wine.photo %} and its label photo{% endif %} will be permanently removed.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="buttons">
+    <a class="button secondary" href="{{ url_for('wines.index') }}">Cancel</a>
+    <button class="button danger">Delete</button>
+  </div>
+</form>
+{% endblock %}

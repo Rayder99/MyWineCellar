@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "icons.html" as icon %}
+{% block content %}
+<h1 class="sr-only">My Wines</h1>
+{% if wines or query %}
+<p class="eyebrow">{{ wines|length }} {% if query %}{{ 'result' if wines|length == 1 else 'results' }}{% else %}{{ 'bottle' if wines|length == 1 else 'bottles' }} logged{% endif %}</p>
+<form class="search" role="search" action="{{ url_for('wines.index') }}">
+  <div class="search-field">
+    {{ icon.search() }}
+    <input id="q" type="search" name="q" value="{{ query }}" aria-label="Search wines" placeholder="Name, grape, vintage, place …">
+  </div>
+  <button class="button secondary">Search</button>
+</form>
+{% endif %}
+{% if query %}
+<p class="query muted">Results for “{{ query }}”. <a href="{{ url_for('wines.index') }}">Show all</a></p>
+{% endif %}
+{% if wines %}
+<ul class="wines">
+  {% for wine in wines %}
+  <li class="card wine">
+    {% if wine.photo %}
+    <a class="thumb" href="{{ url_for('wines.photo', photo_id=wine.photo) }}"><img src="{{ url_for('wines.photo', photo_id=wine.photo) }}" alt="Label of {{ wine.name }}" loading="lazy"></a>
+    {% else %}
+    <div class="thumb empty">{{ icon.glass() }}<span class="sr-only">No photo</span></div>
+    {% endif %}
+    <div class="info">
+      <h2>{{ wine.name }}</h2>
+      <dl>
+        {% if wine.vintage %}<div class="vintage"><dt class="sr-only">Vintage</dt><dd>{{ wine.vintage }}</dd></div>{% endif %}
+        <div class="grape"><dt class="sr-only">Grape variety</dt><dd>{{ wine.grape }}</dd></div>
+        <div class="origin"><dt class="sr-only">Origin</dt><dd>{{ wine.origin }}</dd></div>
+        <div class="place"><dt class="sr-only">Purchase place</dt><dd>{{ wine.purchase_place }}</dd></div>
+        {% if wine.price_cents is not none %}<div class="price"><dt class="sr-only">Price</dt><dd>€{{ wine.price_cents|price }}</dd></div>{% endif %}
+        {% if wine.rating %}<div class="rating"><dt class="sr-only">Rating</dt><dd><span aria-hidden="true">{% for n in range(1, 6) %}<span{% if n <= wine.rating %} class="on"{% endif %}>★</span>{% endfor %}</span><span class="sr-only">{{ wine.rating }} of 5 stars</span></dd></div>{% endif %}
+        <div class="added"><dt class="sr-only">Added</dt><dd>Added by {{ wine.added_by }} on <time datetime="{{ wine.added_at }}">{{ wine.added_at|timestamp }}</time></dd></div>
+      </dl>
+      <p class="actions">
+        <a href="{{ url_for('wines.edit', wine_id=wine.id) }}" aria-label="Edit {{ wine.name }}">Edit</a>
+        <a class="delete" href="{{ url_for('wines.delete', wine_id=wine.id) }}" aria-label="Delete {{ wine.name }}">Delete</a>
+      </p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% elif query %}
+<div class="blank">
+  <div class="circle">{{ icon.search() }}</div>
+  <h2>No matching wines</h2>
+  <p>Try a different search term.</p>
+</div>
+{% else %}
+<div class="blank">
+  <div class="circle">{{ icon.glass() }}</div>
+  <h2>Your cellar is empty</h2>
+  <p>No wines saved yet. Log your first bottle.</p>
+  <a class="button pill" href="{{ url_for('wines.create') }}">+ Add first wine</a>
+</div>
+{% endif %}
+{% endblock %}

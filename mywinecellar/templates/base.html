@@ -1,0 +1,46 @@
+{% import "icons.html" as icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}My Wines{% endblock %} · MyWineCellar</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('wines.index') }}">
+        <span class="logo">{{ icon.glass() }}</span>
+        <span><strong>MyWineCellar</strong><small>My wine journal</small></span>
+      </a>
+      {% if g.user %}
+      <form class="account" method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <span class="muted">{{ g.user.username }}</span>
+        <button class="button secondary">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% if g.user %}
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="wrap">
+      <a href="{{ url_for('wines.index') }}"{% if request.endpoint == 'wines.index' %} aria-current="page"{% endif %}>{{ icon.glass() }}Cellar</a>
+      <a class="add" href="{{ url_for('wines.create') }}" aria-label="Add wine">{{ icon.plus() }}</a>
+      <a href="{{ url_for('wines.index', _anchor='q') }}">{{ icon.search() }}Search</a>
+    </div>
+  </nav>
+  {% endif %}
+</body>
+</html>

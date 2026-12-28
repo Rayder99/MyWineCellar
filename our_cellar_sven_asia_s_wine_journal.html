@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our Cellar — Sven &amp; Asia's Wine Journal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            merlot: {
+              DEFAULT: '#5E1929',
+              light: '#7D2438',
+              dark: '#42101B',
+              soft: '#F4EAEF'
+            },
+            plum: {
+              DEFAULT: '#4A2036',
+              soft: '#F1E8EE'
+            },
+            parchment: '#FAF7F2',
+            charcoal: '#2A2122',
+            muted: '#7A6D6E',
+            gold: {
+              DEFAULT: '#CFA041',
+              light: '#E6C275'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #FAF7F2;
+      color: #2A2122;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes modalUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-modal-up {
+      animation: modalUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-merlot/15 selection:text-merlot">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-md border-b border-[#E8E0D7]">
+    <div class="max-w-lg mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-merlot text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8"></path>
+            <path d="M7 10h10"></path>
+            <path d="M12 15v7"></path>
+            <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif text-xl font-bold tracking-tight text-merlot leading-none truncate">Our Cellar</h1>
+          <p class="text-[11px] font-medium text-muted tracking-wide mt-0.5 truncate">Sven &amp; Asia's Wine Journal</p>
+        </div>
+      </div>
+
+      <!-- Profile Switcher & Settings -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center p-0.5 rounded-full bg-[#EFE9E1] border border-[#E2D9CE]" role="group" aria-label="Active profile">
+          <button type="button" data-active-user="Asia" class="header-user-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">Asia</button>
+          <button type="button" data-active-user="Sven" class="header-user-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">Sven</button>
+        </div>
+
+        <button type="button" id="open-settings-btn" aria-label="Settings & API Key" class="w-8 h-8 rounded-full bg-white border border-[#E2D9CE] text-charcoal flex items-center justify-center hover:border-merlot/40 active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Sync Status Strip -->
+    <div id="sync-status-strip" class="max-w-lg mx-auto px-4 pb-2 flex items-center justify-between text-[11px]">
+      <span id="last-synced-label" class="text-muted truncate">Last backup: Never</span>
+      <button type="button" id="unsaved-reminder-btn" class="hidden shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 font-semibold hover:bg-amber-200 transition">
+        ● Unsaved changes — Export
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-lg mx-auto px-4 pt-3.5 pb-safe">
+
+    <!-- ==================== VIEW 1: CELLAR (Browse / Search / Filter) ==================== -->
+    <section id="view-list" class="animate-fade-in">
+      <!-- Quick Count & Sync Shortcut -->
+      <div class="flex items-center justify-between mb-3">
+        <span id="bottle-count-label" class="text-xs font-semibold uppercase tracking-wider text-muted">0 bottles logged</span>
+        <button type="button" id="quick-sync-btn" class="text-xs font-semibold text-merlot hover:underline flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Sync / OneDrive
+        </button>
+      </div>
+
+      <!-- Search Bar & Sort -->
+      <div class="flex gap-2 mb-3">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search name, grape, place, notes..."
+            class="w-full pl-10 pr-8 py-2.5 rounded-xl bg-white border border-[#E5DDD3] text-sm text-charcoal placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition"
+          />
+          <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-charcoal p-1" aria-label="Clear search">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <select
+          id="sort-select"
+          aria-label="Sort wines"
+          class="px-3 py-2.5 rounded-xl bg-white border border-[#E5DDD3] text-xs font-medium text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot"
+        >
+          <option value="newest">Newest</option>
+          <option value="rating">Highest Rated</option>
+          <option value="vintage">Vintage</option>
+        </select>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+        <button type="button" data-filter="all" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-merlot text-white border-merlot">
+          All
+        </button>
+        <button type="button" data-filter="5" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-white text-charcoal border-[#E5DDD3] hover:border-merlot/40">
+          5 Stars
+        </button>
+        <button type="button" data-filter="4+" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-white text-charcoal border-[#E5DDD3] hover:border-merlot/40">
+          4+ Stars
+        </button>
+        <button type="button" data-filter="Asia" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-white text-charcoal border-[#E5DDD3] hover:border-merlot/40">
+          By Asia
+        </button>
+        <button type="button" data-filter="Sven" class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-white text-charcoal border-[#E5DDD3] hover:border-merlot/40">
+          By Sven
+        </button>
+      </div>
+
+      <!-- Wine Cards Container -->
+      <div id="wine-list-container" class="flex flex-col gap-3"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-14 px-6">
+        <div class="w-16 h-16 rounded-full bg-merlot-soft flex items-center justify-center text-merlot mb-4">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 22h8"></path>
+            <path d="M7 10h10"></path>
+            <path d="M12 15v7"></path>
+            <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+          </svg>
+        </div>
+        <h2 id="empty-title" class="font-serif text-xl font-semibold text-charcoal mb-1">Your cellar is empty</h2>
+        <p id="empty-desc" class="text-sm text-muted max-w-xs mb-5">
+          Tap <span class="font-semibold text-merlot">+ Add Wine</span> below to log a bottle, or import Sven &amp; Asia's latest JSON backup from OneDrive.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2.5">
+          <button type="button" id="empty-add-btn" class="px-5 py-2.5 rounded-full bg-merlot text-white text-sm font-medium shadow-md shadow-merlot/20 hover:bg-merlot-light active:scale-95 transition">
+            + Add First Bottle
+          </button>
+          <button type="button" id="empty-import-btn" class="px-4 py-2.5 rounded-full bg-white border border-[#E5DDD3] text-charcoal text-sm font-medium hover:border-merlot/40 active:scale-95 transition">
+            Import JSON
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ADD / EDIT WINE ==================== -->
+    <section id="view-form" class="hidden animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="form-heading" class="font-serif text-2xl font-bold text-charcoal">Add Wine</h2>
+        <button type="button" id="cancel-form-btn" class="text-sm font-medium text-muted hover:text-charcoal px-2 py-1">
+          Cancel
+        </button>
+      </div>
+
+      <form id="wine-form" class="flex flex-col gap-4">
+        <input type="hidden" id="wine-id" />
+
+        <!-- Photo Capture & AI Scan Card -->
+        <div class="bg-white rounded-2xl border border-[#E5DDD3] p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-muted">Label Photo</span>
+            <button type="button" id="scan-ai-btn" class="hidden px-3 py-1 rounded-full bg-plum text-white text-xs font-semibold hover:bg-merlot active:scale-95 transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg>
+              Scan Label with AI
+            </button>
+          </div>
+
+          <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="gallery-input" type="file" accept="image/*" class="hidden" />
+
+          <div id="photo-preview-wrapper" class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-parchment border border-dashed border-[#D6CCC2] flex flex-col items-center justify-center">
+            <img id="photo-preview-img" src="" alt="Wine label preview" class="hidden w-full h-full object-contain bg-[#1E1718]" />
+
+            <div id="photo-empty-prompt" class="flex flex-col items-center text-center p-4">
+              <div class="w-12 h-12 rounded-full bg-merlot-soft text-merlot flex items-center justify-center mb-2.5">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                  <circle cx="12" cy="13" r="3"></circle>
+                </svg>
+              </div>
+              <p class="text-sm font-medium text-charcoal">Snap the wine label</p>
+              <p class="text-xs text-muted mt-0.5">Compressed locally for fast OneDrive backup</p>
+            </div>
+
+            <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-charcoal/75 backdrop-blur-xs flex flex-col items-center justify-center text-white p-4">
+              <div class="w-10 h-10 rounded-full border-4 border-white/25 border-t-gold animate-spin mb-3"></div>
+              <p class="font-serif text-lg font-medium tracking-wide">Scanning label...</p>
+              <p class="text-xs text-white/80 mt-1">Reading name, vintage &amp; grape variety</p>
+            </div>
+
+            <button type="button" id="remove-photo-btn" class="hidden absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition" aria-label="Remove photo">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button type="button" id="take-photo-btn" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-merlot text-white text-sm font-medium hover:bg-merlot-light active:scale-[0.98] transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              Take Photo
+            </button>
+            <button type="button" id="upload-photo-btn" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-parchment border border-[#DFD6CC] text-charcoal text-sm font-medium hover:bg-[#F2ECE3] active:scale-[0.98] transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              Upload
+            </button>
+          </div>
+          <p id="ai-key-hint" class="text-[11px] text-muted mt-2.5 hidden">
+            Tip: Add your Gemini API key in <button type="button" id="hint-open-settings" class="text-merlot font-semibold underline">Settings</button> to enable AI label scanning. Manual entry always works.
+          </p>
+        </div>
+
+        <!-- Wine Details Card -->
+        <div class="bg-white rounded-2xl border border-[#E5DDD3] p-4 shadow-sm flex flex-col gap-3.5">
+          <!-- Logged By Toggle -->
+          <div>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Logged By</span>
+            <div class="grid grid-cols-2 gap-2" id="logged-by-group">
+              <button type="button" data-person="Asia" class="person-pill py-2.5 rounded-xl text-sm font-semibold border transition">Asia</button>
+              <button type="button" data-person="Sven" class="person-pill py-2.5 rounded-xl text-sm font-semibold border transition">Sven</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="wine-name" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Wine Name <span class="text-merlot">*</span></label>
+            <input id="wine-name" type="text" required placeholder="e.g., Barolo Riserva, Chianti Classico" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-1">
+              <label for="wine-vintage" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Vintage</label>
+              <input id="wine-vintage" type="text" inputmode="numeric" placeholder="2021" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+            </div>
+            <div class="col-span-2">
+              <label for="wine-grape" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Grape Variety</label>
+              <input id="wine-grape" type="text" placeholder="e.g., Nebbiolo, Primitivo" class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+            </div>
+          </div>
+
+          <div>
+            <label for="wine-place" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Purchase Place</label>
+            <input id="wine-place" type="text" placeholder="Shop, restaurant, winery, city..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="wine-price" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Price (optional)</label>
+              <div class="flex rounded-xl overflow-hidden border border-[#E5DDD3] bg-parchment focus-within:ring-2 focus-within:ring-merlot/20 focus-within:border-merlot transition">
+                <input id="wine-price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="w-full px-3 py-2.5 bg-transparent text-sm text-charcoal focus:outline-none" />
+                <select id="wine-currency" aria-label="Currency" class="px-2 bg-[#F1EBE2] border-l border-[#E5DDD3] text-xs font-semibold text-charcoal focus:outline-none">
+                  <option value="EUR">EUR</option>
+                  <option value="PLN">PLN</option>
+                  <option value="USD">USD</option>
+                  <option value="GBP">GBP</option>
+                  <option value="CHF">CHF</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="wine-date" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Date</label>
+              <input id="wine-date" type="date" class="w-full px-3 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+            </div>
+          </div>
+
+          <!-- Star Rating -->
+          <div class="pt-1">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Rating</span>
+            <div class="flex items-center justify-between">
+              <div id="star-rating-input" class="flex items-center gap-1" role="radiogroup" aria-label="Star rating"></div>
+              <span id="rating-label-text" class="text-xs font-medium text-muted">Tap to rate</span>
+            </div>
+          </div>
+
+          <!-- Tasting Notes -->
+          <div>
+            <label for="wine-notes" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Tasting Notes / Comment</label>
+            <textarea id="wine-notes" rows="3" placeholder="Dark cherry, velvety finish, loved it with dinner..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition resize-none"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" id="save-wine-btn" class="w-full py-3.5 rounded-2xl bg-merlot text-white font-semibold text-base shadow-lg shadow-merlot/25 hover:bg-merlot-light active:scale-[0.98] transition">
+          Save to Our Cellar
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 3: SYNC / BACKUP (OneDrive Handoff) ==================== -->
+    <section id="view-sync" class="hidden animate-fade-in">
+      <h2 class="font-serif text-2xl font-bold text-charcoal mb-1">Sync &amp; Backup</h2>
+      <p class="text-sm text-muted mb-4">Pass Sven &amp; Asia's cellar safely back and forth via OneDrive.</p>
+
+      <!-- How We Share via OneDrive Box -->
+      <div class="p-4 rounded-2xl bg-merlot-soft border border-merlot/20 mb-4">
+        <h3 class="font-serif text-base font-bold text-merlot mb-2 flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          How we share via OneDrive
+        </h3>
+        <ol class="text-xs text-charcoal/90 space-y-1.5 list-decimal list-inside leading-relaxed">
+          <li><strong>Import latest JSON</strong> from your shared OneDrive folder before adding new bottles.</li>
+          <li><strong>Add, edit, or rate wines</strong> under your profile (<span class="font-semibold">Asia</span> or <span class="font-semibold">Sven</span>).</li>
+          <li><strong>Export JSON back to OneDrive</strong> when you finish. Smart merge keeps both of your bottles intact!</li>
+        </ol>
+      </div>
+
+      <!-- Cellar Stats Summary -->
+      <div class="bg-white rounded-2xl border border-[#E5DDD3] p-4 shadow-sm mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Cellar Summary</span>
+          <span id="sync-tab-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#EFE9E1] text-charcoal">Up to date</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-parchment">
+            <div id="stat-total" class="font-serif text-2xl font-bold text-merlot">0</div>
+            <div class="text-[11px] font-medium text-muted mt-0.5">Bottles</div>
+          </div>
+          <div class="p-3 rounded-xl bg-parchment">
+            <div id="stat-avg" class="font-serif text-2xl font-bold text-gold">—</div>
+            <div class="text-[11px] font-medium text-muted mt-0.5">Avg Rating</div>
+          </div>
+          <div class="p-3 rounded-xl bg-parchment">
+            <div id="stat-split" class="font-serif text-lg font-bold text-charcoal leading-8">0 / 0</div>
+            <div class="text-[11px] font-medium text-muted mt-0.5">Asia / Sven</div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-[#F0EAE2] flex items-center justify-between text-xs">
+          <span class="text-muted">Last JSON Export</span>
+          <span id="sync-last-exported-text" class="font-semibold text-charcoal">Never</span>
+        </div>
+      </div>
+
+      <!-- Primary Sync Actions -->
+      <div class="bg-white rounded-2xl border border-[#E5DDD3] p-4 shadow-sm flex flex-col gap-3">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-muted">OneDrive Files</span>
+
+        <button type="button" id="export-json-btn" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-merlot text-white hover:bg-merlot-light active:scale-[0.98] transition text-left shadow-sm">
+          <div>
+            <div class="text-sm font-semibold">Export JSON (Backup to OneDrive)</div>
+            <div class="text-[11px] text-white/80">Saves all bottles, ratings &amp; compressed label photos.</div>
+          </div>
+          <svg class="w-5 h-5 shrink-0 ml-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        </button>
+
+        <button type="button" id="import-json-trigger-btn" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-parchment border border-[#DFD6CC] text-charcoal hover:bg-[#F2ECE3] active:scale-[0.98] transition text-left">
+          <div>
+            <div class="text-sm font-semibold">Import / Merge JSON</div>
+            <div class="text-[11px] text-muted">Smart merge by bottle ID &amp; newest update timestamp.</div>
+          </div>
+          <svg class="w-5 h-5 shrink-0 ml-3 text-merlot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        </button>
+        <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+
+        <button type="button" id="export-csv-btn" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-parchment border border-[#DFD6CC] text-charcoal hover:bg-[#F2ECE3] active:scale-[0.98] transition text-left">
+          <div>
+            <div class="text-sm font-semibold">Export CSV (Excel)</div>
+            <div class="text-[11px] text-muted">Clean spreadsheet view without embedded photos.</div>
+          </div>
+          <svg class="w-5 h-5 shrink-0 ml-3 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== DETAIL VIEW MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="animate-modal-up bg-white w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl">
+      <div class="relative w-full h-64 sm:h-72 bg-[#1E1718] shrink-0">
+        <img id="detail-img" src="" alt="Wine label" class="w-full h-full object-contain" />
+        <div id="detail-no-img" class="hidden w-full h-full flex flex-col items-center justify-center text-white/40">
+          <svg class="w-12 h-12 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>
+          <span class="text-xs">No label photo</span>
+        </div>
+        <button type="button" id="close-detail-btn" aria-label="Close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/80 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+        <div id="detail-user-badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-plum/90 text-white text-xs font-semibold shadow">
+          Logged by Asia
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div>
+            <h3 id="detail-name" class="font-serif text-2xl font-bold text-charcoal leading-tight">Wine Name</h3>
+            <p id="detail-grape-vintage" class="text-sm font-medium text-merlot mt-1"></p>
+          </div>
+          <div id="detail-price" class="shrink-0 px-2.5 py-1 rounded-lg bg-parchment border border-[#E5DDD3] text-sm font-semibold text-charcoal hidden"></div>
+        </div>
+
+        <div id="detail-stars" class="flex items-center gap-0.5 mb-4"></div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4 text-xs">
+          <div class="p-3 rounded-xl bg-parchment">
+            <span class="block text-muted uppercase tracking-wider font-semibold text-[10px] mb-0.5">Purchase Place</span>
+            <span id="detail-place" class="text-sm font-medium text-charcoal">—</span>
+          </div>
+          <div class="p-3 rounded-xl bg-parchment">
+            <span class="block text-muted uppercase tracking-wider font-semibold text-[10px] mb-0.5">Date Logged</span>
+            <span id="detail-date" class="text-sm font-medium text-charcoal">—</span>
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <span class="block text-muted uppercase tracking-wider font-semibold text-[10px] mb-1">Tasting Notes / Comment</span>
+          <p id="detail-notes" class="text-sm text-charcoal/90 leading-relaxed whitespace-pre-line bg-parchment p-3.5 rounded-xl">—</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#EAE3DC] bg-parchment/70 flex gap-2.5 shrink-0">
+        <button type="button" id="detail-edit-btn" class="flex-1 py-2.5 rounded-xl bg-merlot text-white text-sm font-medium hover:bg-merlot-light active:scale-[0.98] transition">
+          Edit Bottle
+        </button>
+        <button type="button" id="detail-delete-btn" class="px-4 py-2.5 rounded-xl bg-white border border-red-200 text-red-700 text-sm font-medium hover:bg-red-50 active:scale-[0.98] transition">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL (Gemini API Key) ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal-up bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-xl font-bold text-charcoal">Settings</h3>
+        <button type="button" id="close-settings-btn" class="w-8 h-8 rounded-full bg-parchment text-muted flex items-center justify-center hover:text-charcoal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mb-4">
+        <label for="gemini-api-key-input" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">Gemini API Key (Optional)</label>
+        <input id="gemini-api-key-input" type="password" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E5DDD3] text-sm text-charcoal focus:outline-none focus:ring-2 focus:ring-merlot/20 focus:border-merlot transition" />
+        <p class="text-[11px] text-muted mt-1.5 leading-relaxed">
+          Stored only in this browser's <code class="bg-parchment px-1 rounded">localStorage</code> (never included in OneDrive JSON exports). Used solely for <strong>Scan Label with AI</strong>.
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <button type="button" id="clear-api-key-btn" class="px-3.5 py-2.5 rounded-xl bg-parchment border border-[#E0D8CE] text-xs font-semibold text-muted hover:text-charcoal">Clear</button>
+        <button type="button" id="save-settings-btn" class="flex-1 py-2.5 rounded-xl bg-merlot text-white text-sm font-semibold hover:bg-merlot-light transition">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[80] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="animate-modal-up bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl text-center">
+      <h4 class="font-serif text-xl font-bold text-charcoal mb-1.5">Delete this bottle?</h4>
+      <p class="text-sm text-muted mb-5">This will remove the entry and photo from this device.</p>
+      <div class="flex gap-2.5">
+        <button type="button" id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-parchment border border-[#E0D8CE] text-sm font-medium text-charcoal">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-red-700 text-white text-sm font-medium hover:bg-red-800">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E8E0D7] bottom-nav-safe shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+    <div class="max-w-lg mx-auto px-4 h-16 grid grid-cols-3 items-center relative">
+      <button type="button" id="nav-list" class="nav-btn flex flex-col items-center justify-center gap-1 text-merlot font-medium transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 22h8"></path>
+          <path d="M7 10h10"></path>
+          <path d="M12 15v7"></path>
+          <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"></path>
+        </svg>
+        <span class="text-[11px]">Cellar</span>
+      </button>
+
+      <div class="flex justify-center">
+        <button type="button" id="nav-add" aria-label="Add Wine" class="w-14 h-14 -mt-6 rounded-full bg-merlot text-white shadow-lg shadow-merlot/35 border-4 border-parchment flex items-center justify-center hover:bg-merlot-light active:scale-95 transition">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" id="nav-sync" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted font-medium hover:text-charcoal transition relative">
+        <span id="nav-unsaved-dot" class="hidden absolute top-0.5 right-[28%] w-2 h-2 rounded-full bg-amber-500"></span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" x2="12" y1="15" y2="3"></line>
+        </svg>
+        <span class="text-[11px]">Sync / Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- Config & Keys --------------------
+      const DB_NAME = 'OurCellarDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'wines';
+
+      const LS_ACTIVE_USER = 'our_cellar_active_user';
+      const LS_API_KEY = 'our_cellar_gemini_api_key';
+      const LS_LAST_EXPORT = 'our_cellar_last_export';
+      const LS_HAS_UNSAVED = 'our_cellar_has_unsaved';
+
+      // -------------------- State --------------------
+      let db = null;
+      let wines = [];
+      let activeUser = localStorage.getItem(LS_ACTIVE_USER) || 'Asia';
+      let currentFilter = 'all';
+      let currentSort = 'newest';
+      let searchQuery = '';
+
+      let formImageDataUrl = '';
+      let formRating = 0;
+      let formLoggedBy = activeUser;
+      let activeDetailId = null;
+
+      // -------------------- IndexedDB --------------------
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+              database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGetAllWines() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbSaveWine(wineObj) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).put(wineObj);
+          req.onsuccess = () => resolve(wineObj);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbDeleteWine(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      // -------------------- Sync Status Helpers --------------------
+      function formatTimestamp(isoStr) {
+        if (!isoStr) return 'Never';
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return 'Unknown';
+        }
+      }
+
+      function setUnsavedChanges(flag) {
+        localStorage.setItem(LS_HAS_UNSAVED, flag ? '1' : '0');
+        updateSyncIndicators();
+      }
+
+      function markExportedNow() {
+        localStorage.setItem(LS_LAST_EXPORT, new Date().toISOString());
+        setUnsavedChanges(false);
+      }
+
+      function updateSyncIndicators() {
+        const lastExport = localStorage.getItem(LS_LAST_EXPORT);
+        const hasUnsaved = localStorage.getItem(LS_HAS_UNSAVED) === '1';
+
+        const formatted = formatTimestamp(lastExport);
+        document.getElementById('last-synced-label').textContent = `Last backup: ${formatted}`;
+        document.getElementById('sync-last-exported-text').textContent = formatted;
+
+        const reminderBtn = document.getElementById('unsaved-reminder-btn');
+        const navDot = document.getElementById('nav-unsaved-dot');
+        const tabBadge = document.getElementById('sync-tab-status-badge');
+
+        if (hasUnsaved) {
+          reminderBtn.classList.remove('hidden');
+          navDot.classList.remove('hidden');
+          tabBadge.textContent = 'Unsaved changes';
+          tabBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200';
+        } else {
+          reminderBtn.classList.add('hidden');
+          navDot.classList.add('hidden');
+          tabBadge.textContent = lastExport ? 'Synced' : 'Ready';
+          tabBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        }
+      }
+
+      // -------------------- Toast --------------------
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colorClass =
+          type === 'error'
+            ? 'bg-red-800 text-white'
+            : type === 'success'
+            ? 'bg-merlot text-white'
+            : 'bg-charcoal text-white';
+
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium text-center animate-fade-in ${colorClass}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3400);
+      }
+
+      // -------------------- Image Compression --------------------
+      function compressImageFile(file, maxWidth = 900, quality = 0.76) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => reject(new Error('Could not decode image'));
+            img.src = e.target.result;
+          };
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // -------------------- Gemini AI Label Scan --------------------
+      async function scanLabelWithAI() {
+        if (!formImageDataUrl) {
+          showToast('Take or upload a label photo first.', 'error');
+          return;
+        }
+        const apiKey = (localStorage.getItem(LS_API_KEY) || '').trim();
+        if (!apiKey) {
+          showToast('Please add your Gemini API key in Settings first.', 'error');
+          openSettingsModal();
+          return;
+        }
+
+        const loading = document.getElementById('ai-loading-overlay');
+        loading.classList.remove('hidden');
+
+        try {
+          const [header, base64Data] = formImageDataUrl.split(',');
+          const mimeMatch = header.match(/data:(.*?);base64/);
+          const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const prompt =
+            'Analyze this wine bottle label image. Extract the Wine Name (include winery/producer if visible), Vintage (4-digit year, or empty string if NV/not shown), and Grape Variety (or main appellation/region if grape is not printed). Return strictly valid JSON with keys: name, vintage, grape.';
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    { text: prompt },
+                    { inlineData: { mimeType, data: base64Data } }
+                  ]
+                }
+              ],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' },
+                    vintage: { type: 'STRING' },
+                    grape: { type: 'STRING' }
+                  },
+                  required: ['name', 'vintage', 'grape']
+                }
+              }
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`API error (${res.status}). Check your Gemini API key.`);
+          }
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error('Empty response from Gemini.');
+
+          const parsed = JSON.parse(rawText);
+          if (parsed.name) document.getElementById('wine-name').value = parsed.name;
+          if (parsed.vintage) document.getElementById('wine-vintage').value = parsed.vintage;
+          if (parsed.grape) document.getElementById('wine-grape').value = parsed.grape;
+
+          showToast('Label scanned! Review details before saving.', 'success');
+        } catch (err) {
+          console.error('AI scan failed:', err);
+          showToast(err.message || 'Could not scan label. Enter details manually.', 'error');
+        } finally {
+          loading.classList.add('hidden');
+        }
+      }
+
+      // -------------------- UI Helpers --------------------
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderStarsHtml(rating, sizeClass = 'w-3.5 h-3.5') {
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+          const filled = i <= rating;
+          html += `<svg class="${sizeClass} ${filled ? 'text-gold fill-gold' : 'text-[#DFD6CC]'}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        }
+        return html;
+      }
+
+      function updateHeaderProfileUI() {
+        document.querySelectorAll('.header-user-btn').forEach((btn) => {
+          const isCurrent = btn.dataset.activeUser === activeUser;
+          btn.className = isCurrent
+            ? 'header-user-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-merlot text-white shadow-sm transition'
+            : 'header-user-btn px-2.5 py-1 rounded-full text-[11px] font-semibold text-muted hover:text-charcoal transition';
+        });
+      }
+
+      function updateFormLoggedByUI() {
+        document.querySelectorAll('.person-pill').forEach((pill) => {
+          const active = pill.dataset.person === formLoggedBy;
+          pill.className = active
+            ? 'person-pill py-2.5 rounded-xl text-sm font-semibold border border-merlot bg-merlot text-white shadow-sm transition'
+            : 'person-pill py-2.5 rounded-xl text-sm font-semibold border border-[#E5DDD3] bg-parchment text-charcoal transition';
+        });
+      }
+
+      function renderFormStarPicker() {
+        const container = document.getElementById('star-rating-input');
+        const label = document.getElementById('rating-label-text');
+        const labels = ['Tap to rate', 'Poor', 'Fair', 'Good', 'Very Good', 'Outstanding!'];
+        label.textContent = labels[formRating] || 'Tap to rate';
+
+        container.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-1 focus:outline-none active:scale-110 transition';
+          btn.setAttribute('aria-label', `Rate ${i} star${i > 1 ? 's' : ''}`);
+          const filled = i <= formRating;
+          btn.innerHTML = `<svg class="w-8 h-8 ${filled ? 'text-gold fill-gold' : 'text-[#D8CFC5]'}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          btn.addEventListener('click', () => {
+            formRating = formRating === i ? 0 : i;
+            renderFormStarPicker();
+          });
+          container.appendChild(btn);
+        }
+      }
+
+      function updateStats() {
+        const total = wines.length;
+        document.getElementById('bottle-count-label').textContent =
+          `${total} ${total === 1 ? 'bottle' : 'bottles'} logged`;
+        document.getElementById('stat-total').textContent = total;
+
+        const rated = wines.filter((w) => Number(w.rating) > 0);
+        document.getElementById('stat-avg').textContent = rated.length
+          ? (rated.reduce((s, w) => s + Number(w.rating), 0) / rated.length).toFixed(1)
+          : '—';
+
+        const asiaCount = wines.filter((w) => w.loggedBy === 'Asia').length;
+        const svenCount = wines.filter((w) => w.loggedBy === 'Sven').length;
+        document.getElementById('stat-split').textContent = `${asiaCount} / ${svenCount}`;
+      }
+
+      function renderWineList() {
+        updateStats();
+        updateSyncIndicators();
+
+        const container = document.getElementById('wine-list-container');
+        const emptyState = document.getElementById('empty-state');
+
+        let filtered = [...wines];
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          filtered = filtered.filter((w) =>
+            [w.name, w.vintage, w.grape, w.place, w.notes, w.loggedBy]
+              .filter(Boolean)
+              .some((f) => String(f).toLowerCase().includes(q))
+          );
+        }
+
+        if (currentFilter === '5') {
+          filtered = filtered.filter((w) => Number(w.rating) === 5);
+        } else if (currentFilter === '4+') {
+          filtered = filtered.filter((w) => Number(w.rating) >= 4);
+        } else if (currentFilter === 'Asia' || currentFilter === 'Sven') {
+          filtered = filtered.filter((w) => w.loggedBy === currentFilter);
+        }
+
+        filtered.sort((a, b) => {
+          if (currentSort === 'rating') {
+            return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          }
+          if (currentSort === 'vintage') {
+            return (parseInt(b.vintage, 10) || 0) - (parseInt(a.vintage, 10) || 0);
+          }
+          return (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || '');
+        });
+
+        container.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          emptyState.classList.add('flex');
+          document.getElementById('empty-title').textContent =
+            wines.length > 0 ? 'No matching wines' : 'Your cellar is empty';
+          document.getElementById('empty-desc').textContent =
+            wines.length > 0
+              ? 'Try clearing your search or picking another filter.'
+              : 'Tap + Add Wine below to log a bottle, or import the latest JSON backup from OneDrive.';
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+
+        filtered.forEach((wine) => {
+          const card = document.createElement('article');
+          card.className =
+            'bg-white rounded-2xl border border-[#E5DDD3] p-3 flex gap-3.5 shadow-sm hover:shadow-md hover:border-merlot/30 active:scale-[0.99] transition cursor-pointer';
+
+          const thumbHtml = wine.image
+            ? `<img src="${wine.image}" alt="${escapeHtml(wine.name)}" class="w-20 h-24 rounded-xl object-cover shrink-0 bg-[#1E1718]" />`
+            : `<div class="w-20 h-24 rounded-xl bg-merlot-soft text-merlot/70 flex items-center justify-center shrink-0">
+                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"/></svg>
+               </div>`;
+
+          const subtitle = [wine.vintage, wine.grape].filter(Boolean).map(escapeHtml).join(' · ');
+          const priceHtml =
+            wine.price !== '' && wine.price !== null && wine.price !== undefined
+              ? `<span class="text-xs font-semibold text-charcoal bg-parchment px-2 py-0.5 rounded-md border border-[#E8E0D7]">${escapeHtml(wine.price)} ${escapeHtml(wine.currency || 'EUR')}</span>`
+              : '';
+
+          const userTag = wine.loggedBy || 'Asia';
+          const userBadgeClass =
+            userTag === 'Sven'
+              ? 'bg-plum-soft text-plum'
+              : 'bg-merlot-soft text-merlot';
+
+          card.innerHTML = `
+            ${thumbHtml}
+            <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-serif text-base font-bold text-charcoal leading-snug line-clamp-2">${escapeHtml(wine.name)}</h3>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${userBadgeClass}">${escapeHtml(userTag)}</span>
+                </div>
+                ${subtitle ? `<p class="text-xs font-medium text-merlot truncate mt-0.5">${subtitle}</p>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <div class="flex items-center gap-0.5">${renderStarsHtml(Number(wine.rating) || 0)}</div>
+                ${priceHtml}
+              </div>
+
+              ${wine.place ? `<p class="text-[11px] text-muted truncate mt-1">📍 ${escapeHtml(wine.place)}</p>` : ''}
+            </div>
+          `;
+
+          card.addEventListener('click', () => openDetailModal(wine.id));
+          container.appendChild(card);
+        });
+      }
+
+      // -------------------- Navigation --------------------
+      function switchView(view) {
+        document.getElementById('view-list').classList.add('hidden');
+        document.getElementById('view-form').classList.add('hidden');
+        document.getElementById('view-sync').classList.add('hidden');
+
+        const navList = document.getElementById('nav-list');
+        const navSync = document.getElementById('nav-sync');
+        navList.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-muted font-medium hover:text-charcoal transition';
+        navSync.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-muted font-medium hover:text-charcoal transition relative';
+
+        if (view === 'list') {
+          document.getElementById('view-list').classList.remove('hidden');
+          navList.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-merlot font-medium transition';
+          renderWineList();
+        } else if (view === 'form') {
+          document.getElementById('view-form').classList.remove('hidden');
+          updateAiHintVisibility();
+        } else if (view === 'sync') {
+          document.getElementById('view-sync').classList.remove('hidden');
+          navSync.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-merlot font-medium transition relative';
+          updateStats();
+          updateSyncIndicators();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateAiHintVisibility() {
+        const hasKey = Boolean((localStorage.getItem(LS_API_KEY) || '').trim());
+        document.getElementById('ai-key-hint').classList.toggle('hidden', hasKey);
+      }
+
+      // -------------------- Form Helpers --------------------
+      function setPhotoPreview(dataUrl) {
+        formImageDataUrl = dataUrl || '';
+        const img = document.getElementById('photo-preview-img');
+        const prompt = document.getElementById('photo-empty-prompt');
+        const removeBtn = document.getElementById('remove-photo-btn');
+        const scanBtn = document.getElementById('scan-ai-btn');
+
+        if (formImageDataUrl) {
+          img.src = formImageDataUrl;
+          img.classList.remove('hidden');
+          prompt.classList.add('hidden');
+          removeBtn.classList.remove('hidden');
+          scanBtn.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          prompt.classList.remove('hidden');
+          removeBtn.classList.add('hidden');
+          scanBtn.classList.add('hidden');
+        }
+      }
+
+      function openAddForm() {
+        document.getElementById('wine-form').reset();
+        document.getElementById('wine-id').value = '';
+        document.getElementById('form-heading').textContent = 'Add Wine';
+        document.getElementById('save-wine-btn').textContent = 'Save to Our Cellar';
+        document.getElementById('wine-date').value = new Date().toISOString().split('T')[0];
+
+        formRating = 0;
+        formLoggedBy = activeUser;
+        setPhotoPreview('');
+        renderFormStarPicker();
+        updateFormLoggedByUI();
+        switchView('form');
+      }
+
+      function openEditForm(wine) {
+        document.getElementById('wine-id').value = wine.id;
+        document.getElementById('form-heading').textContent = 'Edit Wine';
+        document.getElementById('save-wine-btn').textContent = 'Update Bottle';
+        document.getElementById('wine-name').value = wine.name || '';
+        document.getElementById('wine-vintage').value = wine.vintage || '';
+        document.getElementById('wine-grape').value = wine.grape || '';
+        document.getElementById('wine-place').value = wine.place || '';
+        document.getElementById('wine-price').value = wine.price !== undefined && wine.price !== null ? wine.price : '';
+        document.getElementById('wine-currency').value = wine.currency || 'EUR';
+        document.getElementById('wine-date').value = wine.dateAdded || new Date().toISOString().split('T')[0];
+        document.getElementById('wine-notes').value = wine.notes || '';
+
+        formRating = Number(wine.rating) || 0;
+        formLoggedBy = wine.loggedBy || activeUser;
+        setPhotoPreview(wine.image || '');
+        renderFormStarPicker();
+        updateFormLoggedByUI();
+        switchView('form');
+      }
+
+      // -------------------- Detail & Settings Modals --------------------
+      function openDetailModal(id) {
+        const wine = wines.find((w) => w.id === id);
+        if (!wine) return;
+        activeDetailId = id;
+
+        const img = document.getElementById('detail-img');
+        const noImg = document.getElementById('detail-no-img');
+        if (wine.image) {
+          img.src = wine.image;
+          img.classList.remove('hidden');
+          noImg.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          noImg.classList.remove('hidden');
+        }
+
+        document.getElementById('detail-user-badge').textContent = `Logged by ${wine.loggedBy || 'Asia'}`;
+        document.getElementById('detail-name').textContent = wine.name || 'Untitled Wine';
+        const gv = [wine.vintage, wine.grape].filter(Boolean).join(' · ');
+        document.getElementById('detail-grape-vintage').textContent = gv || 'Vintage & grape not specified';
+
+        const priceEl = document.getElementById('detail-price');
+        if (wine.price !== '' && wine.price !== null && wine.price !== undefined) {
+          priceEl.textContent = `${wine.price} ${wine.currency || 'EUR'}`;
+          priceEl.classList.remove('hidden');
+        } else {
+          priceEl.classList.add('hidden');
+        }
+
+        document.getElementById('detail-stars').innerHTML = renderStarsHtml(Number(wine.rating) || 0, 'w-5 h-5');
+        document.getElementById('detail-place').textContent = wine.place || '—';
+        document.getElementById('detail-date').textContent = wine.dateAdded || '—';
+        document.getElementById('detail-notes').textContent = wine.notes || 'No tasting notes yet.';
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      }
+
+      function closeDetailModal() {
+        document.getElementById('detail-modal').classList.add('hidden');
+      }
+
+      function openSettingsModal() {
+        document.getElementById('gemini-api-key-input').value = localStorage.getItem(LS_API_KEY) || '';
+        document.getElementById('settings-modal').classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settings-modal').classList.add('hidden');
+      }
+
+      // -------------------- Export & Smart Merge Import --------------------
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function handleExportJson() {
+        if (wines.length === 0) {
+          showToast('No wines to export yet.', 'error');
+          return;
+        }
+        const dateStr = new Date().toISOString().split('T')[0];
+        const payload = {
+          app: 'Our Cellar',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          exportedBy: activeUser,
+          count: wines.length,
+          wines
+        };
+        downloadFile(
+          JSON.stringify(payload, null, 2),
+          `our-cellar-backup-${dateStr}.json`,
+          'application/json'
+        );
+        markExportedNow();
+        showToast('Backup exported! Save it to your OneDrive folder.', 'success');
+      }
+
+      function handleExportCsv() {
+        if (wines.length === 0) {
+          showToast('No wines to export yet.', 'error');
+          return;
+        }
+        const headers = [
+          'Name',
+          'Vintage',
+          'Grape Variety',
+          'Purchase Place',
+          'Price',
+          'Currency',
+          'Rating',
+          'Logged By',
+          'Date',
+          'Tasting Notes'
+        ];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = wines.map((w) =>
+          [w.name, w.vintage, w.grape, w.place, w.price, w.currency, w.rating, w.loggedBy, w.dateAdded, w.notes]
+            .map(esc)
+            .join(',')
+        );
+        const dateStr = new Date().toISOString().split('T')[0];
+        downloadFile([headers.join(','), ...rows].join('\n'), `our-cellar-${dateStr}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV spreadsheet downloaded for Excel!', 'success');
+      }
+
+      async function handleSmartMergeImport(file) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const incomingList = Array.isArray(parsed) ? parsed : parsed.wines;
+          if (!Array.isArray(incomingList)) {
+            throw new Error('Invalid JSON backup format.');
+          }
+
+          const existingMap = new Map(wines.map((w) => [w.id, w]));
+          let addedCount = 0;
+          let updatedCount = 0;
+          let skippedCount = 0;
+
+          for (const incoming of incomingList) {
+            if (!incoming || !incoming.id || !incoming.name) continue;
+
+            // Normalize legacy field name if importing an older backup
+            if (!incoming.loggedBy && incoming.addedBy) {
+              incoming.loggedBy = incoming.addedBy === 'Sven' ? 'Sven' : 'Asia';
+            }
+
+            const existing = existingMap.get(incoming.id);
+            if (!existing) {
+              await dbSaveWine(incoming);
+              addedCount++;
+            } else {
+              const incomingTime = Date.parse(incoming.updatedAt || incoming.createdAt || 0) || 0;
+              const existingTime = Date.parse(existing.updatedAt || existing.createdAt || 0) || 0;
+              if (incomingTime > existingTime) {
+                await dbSaveWine(incoming);
+                updatedCount++;
+              } else {
+                skippedCount++;
+              }
+            }
+          }
+
+          wines = await dbGetAllWines();
+          renderWineList();
+          showToast(
+            `Smart merge complete: ${addedCount} added, ${updatedCount} updated, ${skippedCount} unchanged.`,
+            'success'
+          );
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Could not import file. Choose a valid Our Cellar JSON.', 'error');
+        }
+      }
+
+      // -------------------- Event Bindings --------------------
+      function bindEvents() {
+        // Header profile switcher
+        document.querySelectorAll('.header-user-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeUser = btn.dataset.activeUser;
+            localStorage.setItem(LS_ACTIVE_USER, activeUser);
+            updateHeaderProfileUI();
+            showToast(`Switched profile to ${activeUser}`, 'info');
+          });
+        });
+
+        // Bottom nav & shortcuts
+        document.getElementById('nav-list').addEventListener('click', () => switchView('list'));
+        document.getElementById('nav-add').addEventListener('click', openAddForm);
+        document.getElementById('nav-sync').addEventListener('click', () => switchView('sync'));
+        document.getElementById('quick-sync-btn').addEventListener('click', () => switchView('sync'));
+        document.getElementById('unsaved-reminder-btn').addEventListener('click', () => switchView('sync'));
+        document.getElementById('empty-add-btn').addEventListener('click', openAddForm);
+        document.getElementById('empty-import-btn').addEventListener('click', () => {
+          document.getElementById('import-json-input').click();
+        });
+        document.getElementById('cancel-form-btn').addEventListener('click', () => switchView('list'));
+
+        // Settings modal
+        document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+        document.getElementById('hint-open-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('close-settings-btn').addEventListener('click', closeSettingsModal);
+        document.getElementById('settings-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'settings-modal') closeSettingsModal();
+        });
+        document.getElementById('save-settings-btn').addEventListener('click', () => {
+          const val = document.getElementById('gemini-api-key-input').value.trim();
+          localStorage.setItem(LS_API_KEY, val);
+          updateAiHintVisibility();
+          closeSettingsModal();
+          showToast(val ? 'Gemini API key saved locally.' : 'API key cleared.', 'success');
+        });
+        document.getElementById('clear-api-key-btn').addEventListener('click', () => {
+          document.getElementById('gemini-api-key-input').value = '';
+          localStorage.removeItem(LS_API_KEY);
+          updateAiHintVisibility();
+          showToast('API key removed.', 'info');
+        });
+
+        // Search & Sort
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search-btn');
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          clearBtn.classList.toggle('hidden', !searchQuery);
+          renderWineList();
+        });
+        clearBtn.addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          clearBtn.classList.add('hidden');
+          renderWineList();
+        });
+        document.getElementById('sort-select').addEventListener('change', (e) => {
+          currentSort = e.target.value;
+          renderWineList();
+        });
+
+        // Filter chips
+        document.querySelectorAll('.filter-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            currentFilter = chip.dataset.filter;
+            document.querySelectorAll('.filter-chip').forEach((c) => {
+              const active = c.dataset.filter === currentFilter;
+              c.className = active
+                ? 'filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-merlot text-white border-merlot'
+                : 'filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition border bg-white text-charcoal border-[#E5DDD3] hover:border-merlot/40';
+            });
+            renderWineList();
+          });
+        });
+
+        // Photo capture / upload / AI scan
+        const cameraInput = document.getElementById('camera-input');
+        const galleryInput = document.getElementById('gallery-input');
+        document.getElementById('take-photo-btn').addEventListener('click', () => cameraInput.click());
+        document.getElementById('upload-photo-btn').addEventListener('click', () => galleryInput.click());
+
+        const onFilePicked = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const compressed = await compressImageFile(file);
+            setPhotoPreview(compressed);
+          } catch (err) {
+            console.error('Compression error:', err);
+            showToast('Could not process that image.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        cameraInput.addEventListener('change', onFilePicked);
+        galleryInput.addEventListener('change', onFilePicked);
+
+        document.getElementById('remove-photo-btn').addEventListener('click', () => setPhotoPreview(''));
+        document.getElementById('scan-ai-btn').addEventListener('click', scanLabelWithAI);
+
+        // Logged by pills inside form
+        document.querySelectorAll('.person-pill').forEach((pill) => {
+          pill.addEventListener('click', () => {
+            formLoggedBy = pill.dataset.person;
+            updateFormLoggedByUI();
+          });
+        });
+
+        // Save form
+        document.getElementById('wine-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('wine-name').value.trim();
+          if (!name) {
+            showToast('Please enter a wine name.', 'error');
+            return;
+          }
+
+          const existingId = document.getElementById('wine-id').value;
+          const nowIso = new Date().toISOString();
+          const existing = existingId ? wines.find((w) => w.id === existingId) : null;
+
+          const wineObj = {
+            id: existingId || `wine_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name,
+            vintage: document.getElementById('wine-vintage').value.trim(),
+            grape: document.getElementById('wine-grape').value.trim(),
+            place: document.getElementById('wine-place').value.trim(),
+            price: document.getElementById('wine-price').value.trim(),
+            currency: document.getElementById('wine-currency').value,
+            dateAdded: document.getElementById('wine-date').value || nowIso.split('T')[0],
+            rating: formRating,
+            loggedBy: formLoggedBy,
+            notes: document.getElementById('wine-notes').value.trim(),
+            image: formImageDataUrl,
+            createdAt: existing ? existing.createdAt : nowIso,
+            updatedAt: nowIso
+          };
+
+          try {
+            await dbSaveWine(wineObj);
+            wines = await dbGetAllWines();
+            setUnsavedChanges(true);
+            showToast(existingId ? 'Bottle updated!' : 'Saved to Our Cellar!', 'success');
+            switchView('list');
+          } catch (err) {
+            console.error('Save failed:', err);
+            showToast('Could not save bottle locally.', 'error');
+          }
+        });
+
+        // Detail modal
+        document.getElementById('close-detail-btn').addEventListener('click', closeDetailModal);
+        document.getElementById('detail-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'detail-modal') closeDetailModal();
+        });
+        document.getElementById('detail-edit-btn').addEventListener('click', () => {
+          const wine = wines.find((w) => w.id === activeDetailId);
+          closeDetailModal();
+          if (wine) openEditForm(wine);
+        });
+
+        // Delete confirm modal
+        document.getElementById('detail-delete-btn').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.remove('hidden');
+        });
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+        });
+        document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+          document.getElementById('confirm-modal').classList.add('hidden');
+          closeDetailModal();
+          if (activeDetailId) {
+            await dbDeleteWine(activeDetailId);
+            wines = await dbGetAllWines();
+            setUnsavedChanges(true);
+            renderWineList();
+            showToast('Bottle deleted.', 'info');
+          }
+        });
+
+        // Export & Smart Merge Import
+        document.getElementById('export-json-btn').addEventListener('click', handleExportJson);
+        document.getElementById('export-csv-btn').addEventListener('click', handleExportCsv);
+        const importInput = document.getElementById('import-json-input');
+        document.getElementById('import-json-trigger-btn').addEventListener('click', () => importInput.click());
+        importInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) handleSmartMergeImport(file);
+          e.target.value = '';
+        });
+      }
+
+      // -------------------- Boot --------------------
+      async function init() {
+        try {
+          db = await openDatabase();
+          wines = await dbGetAllWines();
+        } catch (err) {
+          console.error('IndexedDB error:', err);
+          showToast('Local storage unavailable in this browser mode.', 'error');
+        }
+        updateHeaderProfileUI();
+        bindEvents();
+        renderFormStarPicker();
+        renderWineList();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

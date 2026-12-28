@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% import "icons.html" as icon %}
+{% set heading = "Edit wine" if wine else "Add wine" %}
+{% block title %}{{ heading }}{% endblock %}
+{% macro error(field) %}{% if errors[field] %}<span class="error" id="{{ field }}-error">{{ errors[field] }}</span>{% endif %}{% endmacro %}
+{% macro text(field, label, placeholder) %}
+<div class="field">
+  <label for="{{ field }}">{{ label }} <span class="required" aria-hidden="true">*</span></label>
+  <input id="{{ field }}" name="{{ field }}" value="{{ values[field] }}" placeholder="{{ placeholder }}" maxlength="200" required
+    {%- if errors[field] %} aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+  {{ error(field) }}
+</div>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  <a href="{{ url_for('wines.index') }}">Cancel</a>
+</div>
+<form class="edit" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="card">
+    <div class="field">
+      <label for="photo">Label photo <span class="muted">(optional)</span></label>
+      <div class="photo-box">
+        {% if wine and wine.photo %}
+        <img class="current" src="{{ url_for('wines.photo', photo_id=wine.photo) }}" alt="Current label">
+        <label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove photo</label>
+        {% else %}
+        <div class="circle">{{ icon.camera() }}</div>
+        <p>Snap the wine label</p>
+        {% endif %}
+        <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"
+          {%- if errors.photo %} aria-invalid="true" aria-describedby="photo-error"{% endif %}>
+      </div>
+      {{ error("photo") }}
+    </div>
+  </div>
+  <div class="card">
+    {{ text("name", "Wine name", "e.g. Barolo Riserva") }}
+    <div class="field">
+      <label for="vintage">Vintage <span class="muted">(optional)</span></label>
+      <input id="vintage" name="vintage" value="{{ values.vintage }}" inputmode="numeric" maxlength="4" placeholder="2021"
+        {%- if errors.vintage %} aria-invalid="true" aria-describedby="vintage-error"{% endif %}>
+      {{ error("vintage") }}
+    </div>
+    {{ text("grape", "Grape variety", "e.g. Nebbiolo") }}
+    {{ text("origin", "Origin", "Country, region …") }}
+    {{ text("purchase_place", "Purchase place", "Shop, restaurant, winery …") }}
+    <div class="field">
+      <label for="price">Price <span class="muted">(optional)</span></label>
+      <div class="affix">
+        <input id="price" name="price" value="{{ values.price }}" inputmode="decimal" placeholder="12.50"
+          {%- if errors.price %} aria-invalid="true" aria-describedby="price-error"{% endif %}>
+        <span aria-hidden="true">EUR</span>
+      </div>
+      {{ error("price") }}
+    </div>
+    <fieldset class="field">
+      <legend class="legend">Rating <span class="muted">(optional)</span></legend>
+      <div class="rating-row">
+        {# Absteigend im Markup, per CSS gespiegelt: so färbt ~ alle Sterne links davon. #}
+        <div class="stars">
+          {% for n in range(5, 0, -1) %}
+          <input class="sr-only" type="radio" id="rating-{{ n }}" name="rating" value="{{ n }}"{% if values.rating == n|string %} checked{% endif %}>
+          <label for="rating-{{ n }}"><span aria-hidden="true">★</span><span class="sr-only">{{ n }} {{ 'star' if n == 1 else 'stars' }}</span></label>
+          {% endfor %}
+        </div>
+        <label class="check"><input type="radio" name="rating" value=""{% if not values.rating %} checked{% endif %}> Not rated</label>
+      </div>
+      {{ error("rating") }}
+    </fieldset>
+  </div>
+  <button class="button block">{{ "Save changes" if wine else "Save to cellar" }}</button>
+</form>
+{% endblock %}
