@@ -11,4 +11,4 @@ if not exist ".venv\Scripts\activate.bat" (
 call ".venv\Scripts\activate.bat"
 if errorlevel 1 exit /b 1
 
-python -m flask --app mywinecellar run
+python app.py

@@ -33,6 +33,15 @@ def app(tmp_path):
     })
 
 
+def test_wsgi_entrypoint_exports_application(tmp_path, monkeypatch):
+    monkeypatch.setenv("MYWINECELLAR_DATABASE", str(tmp_path / "entrypoint.db"))
+    monkeypatch.setenv("MYWINECELLAR_SECRET_KEY", "test")
+
+    from app import app as wsgi_app
+
+    assert wsgi_app.test_client().get("/").status_code == 302
+
+
 @pytest.fixture
 def client(app, make_user):
     """Legt die Session direkt an; der Login selbst wird in test_auth.py geprüft."""
