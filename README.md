@@ -4,9 +4,21 @@ Flask-App zum Verwalten von Lieblingsweinen (SQLite, inklusive Etikettenfotos). 
 
 ## Start (Windows, PowerShell)
 
+Die App kann auch mit den Batch-Dateien im Projektordner gestartet werden:
+
+- `start.bat` startet sie normal.
+- `start-debug.bat` startet sie im Debug-Modus.
+
+Beide aktivieren zuerst die vorhandene `.venv`-Umgebung. Falls sie noch fehlt:
+
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Alternativ manuell in PowerShell starten:
+
+```powershell
 .\.venv\Scripts\python -m flask --app mywinecellar create-user NAME
 .\.venv\Scripts\python -m flask --app mywinecellar run
 ```
